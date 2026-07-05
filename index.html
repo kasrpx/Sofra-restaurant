@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Softra — Menu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:          #12121a;
+            --cream:       #f5f1e8;
+            --cream-dim:   #a09a8f;
+            --gold:        #d4af37;
+            --gold-light:  #f4d03f;
+            --gold-dim:    #8b7355;
+            --bronze:      #cd7f32;
+            --border:      rgba(255, 255, 255, 0.1);
+            --border-glow: rgba(212, 175, 55, 0.3);
+            --card-bg:     rgba(255, 255, 255, 0.03);
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--cream);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body::before {
+            content: '';
+            position: fixed; inset: 0; z-index: -1;
+            background:
+                radial-gradient(ellipse at 15% 20%, rgba(212, 175, 55, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 85% 30%, rgba(74, 63, 107, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(205, 127, 50, 0.06) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* ━━━━━━━━━ PROGRESS BAR ━━━━━━━━━ */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gold), var(--bronze));
+            z-index: 10000;
+            transition: width 0.2s ease;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+        }
+
+        /* ━━━━━━━━━ SPLASH ━━━━━━━━━ */
+        #splash {
+            position: fixed; inset: 0; z-index: 9999;
+            background: #0a0a0f;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; cursor: pointer;
+            transition: opacity 0.8s ease;
+        }
+        #splash.fade-out { opacity: 0; pointer-events: none; }
+        #splash-canvas { position: absolute; inset: 0; pointer-events: none; }
+
+        .splash-inner {
+            position: relative; z-index: 2;
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
+            opacity: 0; animation: splashIn 0.8s ease 0.3s forwards;
+        }
+        @keyframes splashIn { to { opacity: 1; transform: translateY(0); } from { opacity: 0; transform: translateY(12px); } }
+
+        .splash-logo {
+            width: 80px; height: 80px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 4px;
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+        .splash-logo img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
+        @keyframes logoPulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(212,175,55,0.15); }
+            50%      { box-shadow: 0 0 35px rgba(212,175,55,0.3); }
+        }
+
+        .splash-sep { width: 1px; height: 36px; background: linear-gradient(to bottom, rgba(212,175,55,0.5), transparent); margin: 2px 0; }
+        .splash-welcome { font-size: 0.82rem; color: var(--cream-dim); letter-spacing: 0.03em; direction: rtl; text-align: center; }
+        .splash-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2rem, 6vw, 3rem);
+            font-weight: 600; font-style: italic;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--bronze));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; line-height: 1.1;
+        }
+        .splash-tagline { font-size: 0.55rem; color: var(--gold); letter-spacing: 0.3em; text-transform: uppercase; opacity: 0.8; }
+
+        /* ━━━━━━━━━ LOGO BAR ━━━━━━━━━ */
+        .logo-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 18px;
+            background: rgba(18, 18, 26, 0.95);
+            border-bottom: 1px solid var(--border);
+            position: sticky; top: 0; z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        .logo-slot { display: flex; align-items: center; gap: 10px; }
+        .logo-mark { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; flex-shrink: 0; border: 1px solid rgba(212, 175, 55, 0.25); }
+        .logo-mark img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+        .logo-name { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-weight: 600; color: var(--cream); line-height: 1.1; }
+        .logo-tagline { font-size: 0.6rem; color: var(--gold); letter-spacing: 0.15em; text-transform: uppercase; margin-top: 1px; }
+        .logo-bar-right { font-size: 0.65rem; color: var(--cream-dim); text-align: right; line-height: 1.6; }
+
+        /* ━━━━━━━━━ HERO ━━━━━━━━━ */
+        .hero { text-align: center; padding: 44px 20px 36px; }
+        .hero-eyebrow { font-size: 0.62rem; letter-spacing: 0.3em; color: var(--gold); text-transform: uppercase; margin-bottom: 12px; }
+        .hero-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 6vw, 3.5rem); font-weight: 300; font-style: italic; color: var(--cream); line-height: 1.05; margin-bottom: 10px; }
+        .hero-title span { font-style: normal; font-weight: 600; background: linear-gradient(135deg, var(--gold), var(--bronze)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .hero-subtitle { color: var(--cream-dim); font-size: 0.8rem; font-weight: 300; max-width: 360px; margin: 0 auto; line-height: 1.6; }
+
+        /* ━━━━━━━━━ NAV ━━━━━━━━━ */
+        .nav-wrapper {
+            position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+            z-index: 99; width: 92%; max-width: 380px;
+            background: rgba(25, 25, 35, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 22px; padding: 6px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+        }
+        .nav-tabs { display: flex; justify-content: center; gap: 4px; }
+        .nav-tab {
+            flex: 1; padding: 0; background: none; border: none;
+            cursor: pointer; font-family: inherit;
+            position: relative; outline: none;
+            border-radius: 18px; overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        .nav-tab-inner {
+            display: flex; align-items: center; justify-content: center; gap: 5px;
+            padding: 12px 6px;
+            font-size: 0.7rem; font-weight: 500;
+            color: rgba(245, 241, 232, 0.6);
+            letter-spacing: 0.03em; text-transform: uppercase;
+            transition: color 0.3s ease;
+            position: relative; z-index: 2;
+        }
+        .nav-tab.active .nav-tab-inner { color: var(--bg); font-weight: 700; }
+        .nav-tab::before {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(135deg, var(--gold), var(--bronze));
+            border-radius: 18px; transform: scale(0);
+            transition: transform 0.3s ease; z-index: 1;
+        }
+        .nav-tab.active::before { transform: scale(1); }
+        .tab-icon { font-size: 0.9rem; }
+
+        /* ━━━━━━━━━ MAIN CONTENT ━━━━━━━━━ */
+        .main-content { max-width: 1100px; margin: 0 auto; padding: 0 14px 110px; }
+        .menu-section { display: none; padding-top: 28px; }
+        .menu-section.active { display: block; animation: fadeUp 0.35s ease forwards; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .section-header { text-align: center; margin-bottom: 24px; }
+        .section-eyebrow { font-size: 0.6rem; letter-spacing: 0.25em; color: var(--gold); text-transform: uppercase; margin-bottom: 8px; }
+        .section-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: 300; font-style: italic; color: var(--cream); margin-bottom: 8px; }
+        .section-desc { color: var(--cream-dim); font-size: 0.78rem; font-weight: 300; }
+
+        /* ═══════════════════════════════════════
+           CARDS WITH IMAGES
+           ═══════════════════════════════════════ */
+        .cards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 40px; }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px; overflow: hidden;
+            cursor: pointer; position: relative;
+            contain: content;
+            opacity: 0; transform: translateY(12px);
+            animation: cardIn 0.4s ease forwards;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+        @keyframes cardIn { to { opacity: 1; transform: translateY(0); } }
+        .card:hover {
+            border-color: var(--gold);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(212, 175, 55, 0.15);
+        }
+        .card:active { border-color: var(--gold); transform: scale(0.97); transition: transform 0.15s ease; }
+
+        .card-media { position: relative; height: 200px; overflow: hidden; background: rgba(255,255,255,0.02); flex-shrink: 0; }
+        .card-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
+        .card:hover .card-media img { transform: scale(1.08); }
+        .card:active .card-media img { transform: scale(1.05); }
+        .card-media-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 55%, rgba(18, 18, 26, 0.85) 100%); }
+
+        .card-body { padding: 14px 12px 14px; flex: 1; display: flex; flex-direction: column; }
+        .card-name { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 600; color: var(--cream); margin-bottom: 6px; line-height: 1.2; }
+        .card-desc { font-size: 0.72rem; color: var(--cream-dim); font-weight: 300; line-height: 1.5; margin-bottom: 12px; flex: 1; }
+        .card-price { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 600; color: var(--gold); line-height: 1; margin-bottom: 12px; }
+        .card-price small { font-size: 0.6rem; color: var(--cream-dim); font-family: 'Inter', sans-serif; font-weight: 400; margin-left: 2px; }
+
+        /* ═══════════════════════════════════════
+           ✨ BOUTON DÉTAILS ✨
+           ═══════════════════════════════════════ */
+        .btn-details {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            padding: 10px 14px;
+            margin-top: auto;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.08), rgba(205, 127, 50, 0.08));
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-radius: 10px;
+            color: var(--gold);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        .btn-details::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--gold), var(--bronze));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 0;
+        }
+        .btn-details span,
+        .btn-details .btn-arrow {
+            position: relative;
+            z-index: 1;
+            transition: color 0.3s ease;
+        }
+        .btn-details .btn-arrow {
+            display: inline-block;
+            transition: transform 0.3s ease;
+            font-size: 0.85rem;
+            line-height: 1;
+        }
+        .btn-details:hover {
+            border-color: var(--gold);
+            box-shadow: 0 0 14px rgba(212, 175, 55, 0.25);
+        }
+        .btn-details:hover::before {
+            opacity: 1;
+        }
+        .btn-details:hover span,
+        .btn-details:hover .btn-arrow {
+            color: var(--bg);
+        }
+        .btn-details:hover .btn-arrow {
+            transform: translateX(4px);
+        }
+        .btn-details:active {
+            transform: scale(0.97);
+        }
+        .btn-details:active::before {
+            opacity: 1;
+        }
+        .btn-details:active span,
+        .btn-details:active .btn-arrow {
+            color: var(--bg);
+        }
+        .btn-details:active .btn-arrow {
+            transform: translateX(3px);
+        }
+
+        /* ═══════════════════════════════════════
+           TEXT MENU LIST (بدون صور)
+           ═══════════════════════════════════════ */
+        .menu-list {
+            background: rgba(15, 15, 22, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 20px 18px;
+            margin-bottom: 20px;
+        }
+
+        .menu-category-title {
+            background: linear-gradient(135deg, var(--gold), var(--bronze));
+            color: var(--bg);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            text-align: center;
+            padding: 10px 16px;
+            border-radius: 8px;
+            margin: 24px 0 16px;
+        }
+        .menu-category-title:first-child { margin-top: 0; }
+
+        .menu-item {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            padding: 10px 4px;
+            border-bottom: 1px dotted rgba(255, 255, 255, 0.12);
+            gap: 12px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            border-radius: 6px;
+        }
+        .menu-item:last-child { border-bottom: none; }
+        .menu-item:hover { background: rgba(212, 175, 55, 0.08); }
+        .menu-item:active { background: rgba(212, 175, 55, 0.08); }
+
+        .menu-item-content { flex: 1; min-width: 0; }
+        .menu-item-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--cream);
+            line-height: 1.2;
+            margin-bottom: 2px;
+        }
+        .menu-item-desc {
+            font-size: 0.68rem;
+            color: var(--cream-dim);
+            font-weight: 300;
+            line-height: 1.4;
+            font-style: italic;
+        }
+        .menu-item-price {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--gold);
+            white-space: nowrap;
+            flex-shrink: 0;
+            background: rgba(212, 175, 55, 0.1);
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+        .menu-item-price small {
+            font-size: 0.6rem;
+            color: var(--cream-dim);
+            font-family: 'Inter', sans-serif;
+            font-weight: 400;
+            margin-left: 2px;
+        }
+
+        /* ━━━━━━━━━ MODAL ━━━━━━━━━ */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            align-items: center; justify-content: center;
+            padding: 14px;
+            opacity: 0; transition: opacity 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-overlay.fade-in { opacity: 1; }
+
+        .modal {
+            background: rgba(28, 28, 38, 0.98);
+            border: 1px solid var(--border-glow);
+            border-radius: 18px;
+            max-width: 480px; width: 100%;
+            max-height: 88vh; overflow-y: auto;
+            transform: translateY(15px) scale(0.97);
+            transition: transform 0.3s ease;
+            -webkit-overflow-scrolling: touch;
+        }
+        .modal-overlay.fade-in .modal { transform: translateY(0) scale(1); }
+
+        .modal-media { height: 260px; overflow: hidden; border-radius: 18px 18px 0 0; position: relative; }
+        .modal-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .modal-media-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 45%, rgba(28, 28, 38, 0.9) 100%); }
+
+        .modal-close {
+            position: absolute; top: 12px; right: 12px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--cream);
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            cursor: pointer; font-size: 0.8rem;
+            display: flex; align-items: center; justify-content: center;
+            z-index: 2;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            transition: all 0.3s ease;
+        }
+        .modal-close:hover { background: var(--gold); color: var(--bg); transform: rotate(90deg); }
+        .modal-close:active { background: var(--gold); color: var(--bg); }
+
+        .modal-body { padding: 20px 18px 24px; }
+        .modal-category { font-size: 0.6rem; letter-spacing: 0.25em; color: var(--gold); text-transform: uppercase; margin-bottom: 6px; }
+        .modal-name { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 600; color: var(--cream); margin-bottom: 4px; line-height: 1.1; }
+        .modal-price { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; color: var(--gold); margin-bottom: 16px; line-height: 1.8; }
+        .modal-price small { font-size: 0.75rem; font-family: 'Inter', sans-serif; color: var(--cream-dim); font-weight: 300; }
+        .modal-divider { height: 1px; background: linear-gradient(to right, var(--gold-dim), transparent); margin-bottom: 14px; }
+        .modal-label { font-size: 0.6rem; letter-spacing: 0.18em; color: var(--gold); text-transform: uppercase; margin-bottom: 6px; }
+        .modal-desc { color: var(--cream-dim); font-size: 0.82rem; font-weight: 300; line-height: 1.7; }
+        .modal-video-wrap { margin-top: 20px; }
+        .modal-video { width: 100%; border-radius: 10px; outline: none; margin-top: 6px; background: #000; }
+
+        /* ━━━━━━━━ FOOTER ━━━━━━━━━ */
+        .site-footer { 
+            border-top: 1px solid var(--border); 
+            padding: 40px 18px 120px; 
+            text-align: center;
+            background: linear-gradient(to bottom, transparent, rgba(18, 18, 26, 0.5));
+        }
+        .footer-owner {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            font-weight: 600; font-style: italic;
+            background: linear-gradient(135deg, var(--gold), var(--bronze), var(--gold-light));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; margin-bottom: 16px;
+        }
+        .footer-contact {
+            color: var(--cream-dim);
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+        .footer-contact .footer-gold {
+            color: var(--gold);
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .footer-info { 
+            color: var(--cream-dim); 
+            font-size: 0.7rem; 
+            line-height: 1.7;
+            margin-top: 20px;
+        }
+        .footer-gold { color: var(--gold); font-weight: 500; }
+
+        /* ━━━━━━━━ BACK TO TOP ━━━━━━━━━ */
+        .back-to-top {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--gold), var(--bronze));
+            border: none;
+            border-radius: 50%;
+            color: var(--bg);
+            font-size: 1.2rem;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 98;
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+        .back-to-top:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.5);
+        }
+        .back-to-top:active {
+            transform: translateY(-2px);
+        }
+
+        /* ━━━━━━━━ RESPONSIVE ━━━━━━━━━ */
+        @media (max-width: 480px) {
+            .logo-bar { padding: 12px 14px; }
+            .logo-bar-right { display: none; }
+            .hero { padding: 36px 16px 28px; }
+            .nav-wrapper { bottom: 10px; width: 94%; padding: 5px; }
+            .nav-tab-inner { font-size: 0.65rem; padding: 10px 5px; gap: 3px; }
+            .main-content { padding: 0 10px 90px; }
+            .cards-grid { gap: 10px; }
+            .card-media { height: 160px; }
+            .card-body { padding: 12px 10px 12px; }
+            .card-name { font-size: 1rem; }
+            .card-desc { font-size: 0.68rem; margin-bottom: 10px; }
+            .card-price { font-size: 1.05rem; margin-bottom: 10px; }
+            .btn-details { padding: 9px 10px; font-size: 0.66rem; letter-spacing: 0.12em; }
+            .modal-body { padding: 16px 14px 20px; }
+            .modal-name { font-size: 1.3rem; }
+            .modal-media { height: 220px; }
+            .menu-list { padding: 14px 12px; }
+            .menu-item-name { font-size: 0.95rem; }
+            .menu-item-price { font-size: 1rem; padding: 3px 8px; }
+            .menu-category-title { font-size: 0.68rem; padding: 8px 12px; }
+            .back-to-top { bottom: 80px; right: 15px; width: 40px; height: 40px; }
+        }
+        @media (min-width: 768px) {
+            .cards-grid { grid-template-columns: repeat(3, 1fr); gap: 18px; }
+            .card-media { height: 240px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- PROGRESS BAR -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- SPLASH -->
+<div id="splash" role="presentation" aria-hidden="true">
+    <canvas id="splash-canvas"></canvas>
+    <div class="splash-inner">
+        <div class="splash-logo">
+            <img src="https://i.ibb.co/kNcTJgt/Whats-App-Image-2026-07-04-at-6-58-45-PM.jpg" alt="Softra Logo">
+        </div>
+        <div class="splash-sep"></div>
+        <p class="splash-welcome">Bienvenue</p>
+        <h1 class="splash-name">Softra</h1>
+        <p class="splash-tagline">Restaurant</p>
+    </div>
+</div>
+
+<!-- LOGO BAR -->
+<header class="logo-bar">
+    <div class="logo-slot">
+        <div class="logo-mark">
+            <img src="https://i.ibb.co/kNcTJgt/Whats-App-Image-2026-07-04-at-6-58-45-PM.jpg" alt="Softra">
+        </div>
+        <div>
+            <div class="logo-name">Softra</div>
+            <div class="logo-tagline">Restaurant Sofra</div>
+        </div>
+    </div>
+    <div class="logo-bar-right">Ouvert du Lun au Dim<br>9h–23h30</div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+    <p class="hero-eyebrow">Menu du Restaurant</p>
+    <h1 class="hero-title">Notre <span>Carte</span></h1>
+    <p class="hero-subtitle">Des saveurs soigneusement élaborées, des produits de saison rigoureusement sélectionnés</p>
+</section>
+
+<!-- CONTENT -->
+<main class="main-content">
+    <section class="menu-section active" id="meals">
+        <div class="section-header">
+            <p class="section-eyebrow">Cuisine turque authentique</p>
+            <h2 class="section-title">Nos Plats</h2>
+            <p class="section-desc">Avertissement : les informations peuvent ne pas être exactes</p>
+        </div>
+        
+        <!-- الأطباق مع الصور -->
+        <div class="cards-grid" id="meals-with-images"></div>
+        
+        <!-- الأطباق بدون صور -->
+        <div class="menu-list" id="meals-text-list"></div>
+    </section>
+
+    <section class="menu-section" id="desserts">
+        <div class="section-header">
+            <p class="section-eyebrow">Douceurs & Gourmandises</p>
+            <h2 class="section-title">Nos Desserts</h2>
+            <p class="section-desc">Avertissement : les informations peuvent ne pas être exactes</p>
+        </div>
+        <div class="cards-grid" id="desserts-grid"></div>
+    </section>
+
+    <section class="menu-section" id="drinks">
+        <div class="section-header">
+            <p class="section-eyebrow">Sélection de Boissons</p>
+            <h2 class="section-title">Nos Boissons</h2>
+            <p class="section-desc">Avertissement : les informations peuvent ne pas être exactes</p>
+        </div>
+        
+        <!-- المشروبات مع الصور -->
+        <div class="cards-grid" id="drinks-with-images"></div>
+        
+        <!-- المشروبات بدون صور -->
+        <div class="menu-list" id="drinks-text-list"></div>
+    </section>
+</main>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+    <div class="footer-owner">L'EXCELLENCE DE LA GASTRONOMIE TURQUE</div>
+    <div class="footer-contact">
+        Réservations · <span class="footer-gold">079 923 18 00</span>
+    </div>
+    <div class="footer-info">
+        ©️ <span class="footer-gold">kasrpx</span>
+    </div>
+</footer>
+
+<!-- BACK TO TOP -->
+<button class="back-to-top" id="backToTop" aria-label="Retour en haut">↑</button>
+
+<!-- NAV -->
+<nav class="nav-wrapper">
+    <div class="nav-tabs">
+        <button class="nav-tab active" data-target="meals"><div class="nav-tab-inner"><span class="tab-icon">🍽️</span> Plats</div></button>
+        <button class="nav-tab" data-target="desserts"><div class="nav-tab-inner"><span class="tab-icon">🍮</span> Desserts</div></button>
+        <button class="nav-tab" data-target="drinks"><div class="nav-tab-inner"><span class="tab-icon">🥤</span> Boissons</div></button>
+    </div>
+</nav>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+    <div class="modal">
+        <div class="modal-media">
+            <button class="modal-close" id="modal-close" aria-label="Fermer">✕</button>
+            <img id="modal-img" src="" alt="">
+            <div class="modal-media-overlay"></div>
+        </div>
+        <div class="modal-body">
+            <p class="modal-category" id="modal-category"></p>
+            <h2 class="modal-name" id="modal-name"></h2>
+            <p class="modal-price" id="modal-price"></p>
+            <div class="modal-divider"></div>
+            <p class="modal-label">Description</p>
+            <p class="modal-desc" id="modal-desc"></p>
+            <div class="modal-video-wrap" id="modal-video-wrap" style="display:none">
+                <p class="modal-label">Vidéo de préparation</p>
+                <video id="modal-video" class="modal-video" controls playsinline></video>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ━━━━━━━━━ SPLASH ━━━━━━━━━ */
+(function() {
+    var splashEl = document.getElementById('splash');
+    var canvas = document.getElementById('splash-canvas');
+    var ctx = canvas.getContext('2d');
+    var alive = true;
+
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    resize();
+
+    var TOTAL = 80;
+    var pool = [];
+    for (var i = 0; i < TOTAL; i++) {
+        pool.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: 0.3 + Math.random() * 1.2,
+            a: 0.15 + Math.random() * 0.6,
+            speed: 0.0003 + Math.random() * 0.001,
+            phase: Math.random() * Math.PI * 2,
+            gold: Math.random() < 0.2
+        });
+    }
+
+    function tick(ts) {
+        if (!alive) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (var i = 0; i < pool.length; i++) {
+            var s = pool[i];
+            var alpha = s.a * (0.5 + 0.5 * Math.sin(ts * s.speed + s.phase));
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = s.gold ? '#d4af37' : '#f5f1e8';
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    function dismiss() {
+        if (!alive) return;
+        alive = false;
+        splashEl.classList.add('fade-out');
+        setTimeout(function() { splashEl.remove(); }, 900);
+    }
+    var timer = setTimeout(dismiss, 2800);
+    splashEl.addEventListener('click', function() { clearTimeout(timer); dismiss(); });
+})();
+
+/* ━━━━━━━━━ PROGRESS BAR ━━━━━━━━━ */
+(function() {
+    var progressBar = document.getElementById('progressBar');
+    window.addEventListener('scroll', function() {
+        var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        var scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        var scrollPercent = (scrollTop / scrollHeight) * 100;
+        progressBar.style.width = scrollPercent + '%';
+    });
+})();
+
+/* ━━━━━━━━━ BACK TO TOP ━━━━━━━━━ */
+(function() {
+    var backToTop = document.getElementById('backToTop');
+    window.addEventListener('scroll', function() {
+        if (window.pageYOffset > 300) {
+            backToTop.classList.add('visible');
+        } else {
+            backToTop.classList.remove('visible');
+        }
+    });
+    backToTop.addEventListener('click', function() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+})();
+
+/* ═══════════════════════════════════════════
+   DATA — الأطباق مع الصور
+   ══════════════════════════════════════════ */
+var mealsWithImages = [
+    { name: 'Kebab dürüm', category: 'Kebab', variants: [
+        { name: 'poulet', price: '14.90' },
+        { name: 'agneau', price: '15.90' }
+    ], image: 'https://i.ibb.co/zTtSNC9w/images.jpg',
+      fullDesc: 'Viande marinée aux épices turques, grillée à la broche verticale. Enveloppée dans un pain lavash fin avec légumes frais, oignons grillés et sauce maison. Disponible en poulet ou agneau.' },
+    
+    { name: 'Kebab maison', category: 'Kebab', variants: [
+        { name: 'poulet', price: '14' },
+        { name: 'agneau', price: '15' }
+    ], image: 'https://i.ibb.co/Qx1GK8V/images.jpg', desc: '',
+      fullDesc: 'Préparé selon notre recette secrète familiale. Viande hachée aux épices anatoliennes, grillée à la perfection. Servie dans un pain moelleux avec salade, tomates et sauce yaourt.' },
+    
+    { name: 'Sandwich Falafel', category: 'Sandwich', variants: [
+        { name: '', price: '13.90' }
+    ], image: 'https://i.ibb.co/9H7CVr0c/images.jpg', desc: '',
+      fullDesc: 'Falafels dorés préparés chaque jour avec pois chiches, persil, coriandre et cumin. Croustillants à l\'extérieur, moelleux à l\'intérieur. Servis avec crudités, pickles et sauce tahini.' },
+    
+    { name: 'Sandwich köfte', category: 'Sandwich', variants: [
+        { name: '', price: '15.90' }
+    ], image: 'https://i.ibb.co/4nCnX25h/images.jpg', desc: '',
+      fullDesc: 'Boulettes de viande hachée assaisonnées à la turque avec oignon râpé, persil et épices. Grillées au charbon pour un goût fumé authentique. Servies avec légumes croquants et sauce spéciale.' },
+    
+    { name: 'Smash burger', category: 'Burger', variants: [
+        { name: '', price: '17' }
+    ], image: 'https://i.ibb.co/f5Js9CV/images.jpg', desc: 'avec frites et boisson 3.-',
+      fullDesc: 'Bœuf haché frais écrasé sur plaque chaude pour une croûte caramélisée irrésistible. Garni de cheddar fondant, salade, tomate, oignons confits et sauce signature. Option menu avec frites et boisson.' },
+    
+    { name: 'Tantuni', category: 'Spécialité', variants: [
+        { name: 'poulet', price: '17' },
+        { name: 'agneau', price: '18' }
+    ], image: 'https://i.ibb.co/sJwvSQ0Q/download.jpg', desc: '',
+      fullDesc: 'Spécialité emblématique de Mersin, sud de la Turquie. Fines lanières de viande sautées avec tomates, oignons et piments, assaisonnées de sumac. Servies roulées dans un pain lavash.' },
+    
+    { name: 'Iskender', category: 'Spécialité', variants: [
+        { name: '', price: '27.90' }
+    ], image: 'https://i.ibb.co/Hf9S3KB1/i147101-iskender.jpg', desc: '',
+      fullDesc: 'Plat le plus célèbre de Bursa. Tranches d\'agneau grillé disposées sur pain pide, nappées de sauce tomate fumante et yaourt onctueux. Le tout arrosé de beurre fondu. Un festin royal.' },
+    
+    { name: 'Beyti kebab', category: 'Spécialité', variants: [
+        { name: '', price: '27.90' }
+    ], image: 'https://i.ibb.co/ccS6g8BV/images.jpg', desc: '',
+      fullDesc: 'Création raffinée du maître kebapçı Beyti Güler d\'Istanbul. Viande d\'agneau hachée et épicée, enveloppée dans une fine feuille de pâte puis grillée. Servie sur yaourt avec sauce tomate et beurre fondu.' },
+
+    { name: 'Manti', category: 'Spécialité', variants: [
+        { name: '', price: '26.90' }
+    ], image: 'https://i.ibb.co/tSPGpXp/images.jpg', desc: '',
+      fullDesc: 'Raviolis turcs miniatures farcis de viande épicée, servis avec yaourt à l\'ail et sauce tomate au beurre. Plat traditionnel anatolien.' },
+    
+    { name: 'Köfte Ali Nazik', category: 'Spécialité', variants: [
+        { name: '', price: '25.90' }
+    ], image: 'https://i.ibb.co/gM64327v/images.jpg', desc: '',
+      fullDesc: 'Il est composé de boulettes de viande hachée de bœuf ou d\'agneau, assaisonnées avec des épices et grillées. Il est servi sur une purée d\'aubergines grillées mélangée avec du yaourt et de l\'ail. Le plat est agrémenté de beurre fondu ou d\'huile parfumée au paprika. Il est souvent décoré de persil frais et accompagné de pain ou de riz.' },
+    
+    { name: 'Brochette çöp şiş', category: 'Brochettes', variants: [
+        { name: 'poulet', price: '23.90' },
+        { name: 'agneau', price: '24.90' }
+    ], image: 'https://i.ibb.co/Df93VXBD/adana-kebab-viande-une-assiette-blanche-comprend-portion-de-grill-e-coup-e-en-morceaux-sur-du-pain-p.webp', desc: '',
+      fullDesc: 'Délicates mini-brochettes de viande marinée dans un mélange d\'épices anatoliennes, grillées sur baguettes fines. Tendres et parfumées, servies avec accompagnement au choix.' },
+    
+    { name: 'Brochettes de viande', category: 'Brochettes', variants: [
+        { name: 'Poulet', price: '24.90' },
+        { name: 'Agneau', price: '26.90' },
+        { name: 'Mixte', price: '25.90' },
+        { name: 'Adana', price: '26.90' }
+    ], image: 'https://i.ibb.co/cc2yNL1b/Brochettes-de-b-uf-au-barbecue.jpg', desc: '',
+      fullDesc: 'Morceaux de viande de premier choix marinés dans des épices turques traditionnelles, grillés au charbon de bois. Possibilité d\'ajouter une brochette adana dans le mixte pour CHF 3.00 (total CHF 32.90).' },
+    
+    { name: 'Sofra Grill Mixte', category: 'Grill', variants: [
+        { name: '2 personnes', price: '58.90' },
+        { name: '4 personnes', price: '122.90' },
+        { name: '6 personnes', price: '179.90' },
+        { name: '8 personnes', price: '234.90' }
+    ], image: 'https://i.ibb.co/xSvKFGzq/images.jpg', desc: '',
+      fullDesc: 'Véritable fête pour les amateurs de viande. Sélection de nos meilleures viandes grillées : brochettes, adana épicée et köfte, accompagnées de riz burgul, frites croustillantes et salade fraîche. Parfait à partager.' },
+    
+    { name: 'Assiettes kebab', category: 'Assiettes', variants: [
+        { name: 'poulet', price: '23.90' },
+        { name: 'agneau', price: '24.90' }
+    ], image: 'https://i.ibb.co/272w44V3/images.jpg', desc: '',
+      fullDesc: 'Généreuse portion de viande grillée à la broche, accompagnée de riz pilaf turc, frites croustillantes, salade fraîche, tomates grillées et sauce yaourt. Un repas complet et copieux.' },
+    
+    { name: 'Assiettes falafel', category: 'Assiettes', variants: [
+        { name: '', price: '19.90' }
+    ], image: 'https://i.ibb.co/4w9LZfNQ/images.jpg', desc: '',
+      fullDesc: 'Assiette généreuse de falafels maison croustillants, accompagnée de houmous crémeux, salade fraîche, pickles orientaux, riz pilaf et sauce tahini. Un repas végétarien complet et savoureux.' },
+    
+    { name: 'Assiettes köfte', category: 'Assiettes', variants: [
+        { name: '', price: '24.90' }
+    ], image: 'https://i.ibb.co/0pmrWpkG/traditional-delicious-turkish-foods-adana-600w-2697289409.webp', desc: '',
+      fullDesc: 'Köfte préparées chaque jour avec viande hachée fraîche et épices turques. Grillées à la perfection, servies avec riz pilaf, frites dorées, salade de saison et sauce yaourt à l\'ail.' }
+];
+
+/* ═══════════════════════════════════════════
+   DATA — الأطباق بدون صور
+   ══════════════════════════════════════════ */
+var mealsTextList = [
+    {
+        category: 'Entrées & Salades',
+        items: [
+            { name: 'Mercimek Çorbası', desc: 'Soupe de lentilles', price: '6.90', fullDesc: 'Soupe traditionnelle turque aux lentilles corail, onctueuse et réconfortante, assaisonnée de cumin et servie avec un filet de citron.' },
+            { name: 'Cacık', desc: 'Yaourt, concombre', price: '8.00', fullDesc: 'Préparation rafraîchissante de yaourt turc avec concombre râpé, ail, menthe fraîche et filet d\'huile d\'olive. Parfait avec les grillades.' },
+            { name: 'Sarma', desc: 'Feuilles de vignes farcies', price: '8.50', fullDesc: 'Feuilles de vigne délicatement farcies de riz, oignons, pignons et herbes aromatiques, cuites lentement jusqu\'à tendreté.' },
+            { name: 'Houmous', desc: 'Pois chiches, tahini, ail', price: '8.90', fullDesc: 'Crème onctueuse de pois chiches mixés avec tahini, citron et ail, arrosée d\'huile d\'olive et saupoudrée de paprika.' },
+            { name: 'Salade du berger', desc: 'Salade turque', price: '9.00', fullDesc: 'Salade fraîche traditionnelle du berger anatolien : tomates, concombres, poivrons verts, oignons rouges, persil, huile d\'olive et sumac.' },
+            { name: 'İçli Köfte', desc: 'Croquettes farcies', price: '12.90', fullDesc: 'Croquettes en forme de fuseau, farcies de viande hachée épicée et pignons, enrobées de semoule fine et frites jusqu\'à devenir dorées.' },
+            { name: 'Salade mixte, avec sarma, houmous', desc: 'min. 2 personnes', price: '23.90', fullDesc: 'Grande salade fraîche partagée, accompagnée de sarma et houmous maison. Idéale pour deux personnes en entrée ou plat léger.' }
+        ]
+    },
+    {
+        category: 'Spécialités',
+        items: [
+            { name: 'Lahmacun', desc: 'Pizza turque', price: '14.90', fullDesc: 'Fine pâte croustillante garnie de viande hachée épicée, tomates, poivrons et herbes fraîches. Souvent appelé "pizza turque", à déguster avec un filet de citron.' }
+        ]
+    },
+    {
+        category: 'Pide & Gözleme',
+        items: [
+            { name: 'Gözleme aux épinards', desc: '', price: '14.90', fullDesc: 'Galette turque fine faite à la main, garnie d\'épinards frais et fromage, cuite sur plaque chaude traditionnelle (sac).' },
+            { name: 'Gözleme viande hachée', desc: '', price: '14.90', fullDesc: 'Galette turque traditionnelle farcie de viande hachée épicée aux oignons et poivrons, cuite sur plaque chaude.' },
+            { name: 'Gözleme fromages', desc: '', price: '14.90', fullDesc: 'Galette turque croustillante garnie d\'un mélange de fromages fondants, cuite à la plaque pour un résultat doré et savoureux.' },
+            { name: 'Pide fromages', desc: '', price: '15.00', fullDesc: 'Pide en forme de bateau, garni d\'un mélange de fromages turques fondants, cuit au four à pain traditionnel.' },
+            { name: 'Pide épinard', desc: '', price: '15.00', fullDesc: 'Pide turque garnie d\'épinards frais et fromage, cuite au four jusqu\'à ce que la pâte soit croustillante et dorée.' },
+            { name: 'Pide sucuk', desc: 'Saucisse turque', price: '17.00', fullDesc: 'Pide garnie de sucuk, saucisse turque épicée et séchée, fondante et parfumée à l\'ail et au piment.' },
+            { name: 'Pide viande hachée', desc: '', price: '17.00', fullDesc: 'Pide traditionnelle en forme de bateau, garnie de viande hachée épicée, poivrons et tomates, cuite au four à pain.' },
+            { name: 'Pide poulet', desc: '', price: '19.00', fullDesc: 'Pide généreusement garnie de poulet mariné aux épices turques, poivrons, tomates et fromage fondu.' }
+        ]
+    },
+    {
+        category: 'Enfants',
+        items: [
+            { name: 'Poulet, frites', desc: '', price: '12.00', fullDesc: 'Portion enfant de poulet grillé tendre accompagné de frites dorées croustillantes. Un classique qui plaît aux petits.' }
+        ]
+    }
+];
+
+/* ═══════════════════════════════════════════
+   DATA — المشروبات مع صور
+   ══════════════════════════════════════════ */
+var drinksWithImages = [
+    { name: 'San Pellegrino', desc: 'Eau plate • 50cl', price: '3.50', currency: 'CHF', image: 'https://i.ibb.co/RGykXrw6/evian-5dl-548.jpg', category: 'Eau Premium',
+      fullDesc: 'Eau minérale naturelle plate, provenant d\'une source pure. Idéale pour accompagner tous vos plats et vous hydrater tout au long de votre repas. Servie fraîche à 8°C.' },
+    
+    { name: 'San Pellegrino', desc: 'Eau gazeuse • 50cl', price: '4.00', currency: 'CHF', image: 'https://i.ibb.co/J9PvR46/san-pellegrino-50cl.jpg', category: 'Eau Premium',
+      fullDesc: 'Eau minérale gazeuse italienne d\'exception, provenant de la source San Pellegrino Terme dans les Alpes italiennes. Ses bulles fines et élégantes, naturellement formées depuis plus de 600 ans, offrent une sensation de fraîcheur unique. Riche en minéraux essentiels (calcium, magnésium, potassium), elle accompagne parfaitement les repas raffinés et nettoie le palais entre les plats. Servie fraîche à 8°C dans un verre approprié pour préserver ses bulles délicates.' },
+    
+    { name: 'Red Bull', desc: '25cl', price: '4.00', currency: 'CHF', image: 'https://i.ibb.co/d0DYGVHD/images.jpg', category: 'Boisson Énergisante',
+      fullDesc: 'Boisson énergisante mondialement reconnue, formulée pour stimuler l\'esprit et revigorer le corps. Contient de la caféine (80mg/25cl), de la taurine, des vitamines B (B3, B5, B6, B12) et des sucres rapidement assimilables. Idéale pour un coup de fouet immédiat lors d\'une longue journée, avant une activité physique ou pour maintenir sa concentration. Servie bien fraîche à 4-6°C. Déconseillée aux enfants, femmes enceintes et personnes sensibles à la caféine.' },
+    
+    { name: 'Schweppes Tonic', desc: '20cl', price: '4.00', currency: 'CHF', image: 'https://i.ibb.co/SXdpQY54/images.jpg', category: 'Soda Premium',
+      fullDesc: 'Tonic iconique de la maison Schweppes, créé selon une recette secrète datant de 1783. Caractérisé par son goût amer distinctif provenant de la quinine naturelle extraite de l\'écorce de cinchona. Ses bulles fines et persistantes libèrent des arômes complexes d\'agrumes et d\'herbes aromatiques. Parfait pour accompagner les grillades, les plats épicés ou simplement dégusté seul comme rafraîchissement sophistiqué. Servi glacé avec une tranche de citron vert pour exalter ses saveurs.' },
+    
+    { name: 'Sprite', desc: '33cl', price: '4.00', currency: 'CHF', image: 'https://i.ibb.co/20pjV2kS/images.jpg', category: 'Soda Citron-Lime',
+      fullDesc: 'Soda pétillant aux saveurs naturelles de citron et citron vert, reconnu pour sa clarté cristalline et son goût rafraîchissant. Sa formule équilibrée combine l\'acidité du citron avec la douceur subtile du citron vert, créant une expérience gustative vive et désaltérante. Les bulles fines et dynamiques stimulent les papilles et nettoient le palais. Idéal pour accompagner les plats légers, les salades, les fruits de mer ou comme pause rafraîchissante. Servi très frais à 4°C avec des glaçons.' },
+    
+    { name: 'Ayran Maison', desc: 'Boisson traditionnelle', price: '4.50', currency: 'CHF', image: 'https://i.ibb.co/RpqQbb53/istockphoto-1325943721-612x612.jpg', category: 'Boisson Traditionnelle Turque',
+      fullDesc: 'Notre ayran artisanal préparé chaque jour selon la recette traditionnelle anatolienne. Yaourt frais de haute qualité fouetté longuement avec de l\'eau glacée de source et une pincée de sel marin pour obtenir une texture onctueuse et mousseuse. Cette boisson millénaire, pilier de la cuisine turque, offre un équilibre parfait entre fraîcheur acidulée et richesse crémeuse. Riche en probiotiques naturels, calcium et protéines, elle facilite la digestion et accompagne idéalement les grillades, kebabs et plats épicés en neutralisant leur intensité. Servie bien fraîche dans un verre haut avec une mousse épaisse caractéristique.' }
+];
+
+/* ═══════════════════════════════════════════
+   DATA — المشروبات بدون صور
+   ══════════════════════════════════════════ */
+var drinksTextList = [
+    {
+        category: 'Boissons Fraîches (3.50 CHF)',
+        items: [
+            { name: 'Uludağ Citron', desc: '33cl', price: '3.50', fullDesc: 'Soda turc pétillant au citron, marque emblématique Uludağ, rafraîchissant et acidulé.' },
+            { name: 'Uludağ Orange', desc: '33cl', price: '3.50', fullDesc: 'Soda turc pétillant à l\'orange, juteux et désaltérant.' },
+            { name: 'Oasis Fraise / Framboise', desc: '33cl', price: '3.50', fullDesc: 'Nectar fruité aux fruits rouges, doux et gourmand.' },
+            { name: 'Oasis Pomme Cassis', desc: '33cl', price: '3.50', fullDesc: 'Mélange fruité de pomme et cassis, équilibré et rafraîchissant.' },
+            { name: 'Oasis Pomme Poire', desc: '33cl', price: '3.50', fullDesc: 'Duo de pomme et poire, doux et désaltérant.' },
+            { name: 'Oasis Tropical', desc: '33cl', price: '3.50', fullDesc: 'Mélange exotique de fruits tropicaux, évocation de soleil.' },
+            { name: 'Fanta', desc: '33cl', price: '3.50', fullDesc: 'Soda pétillant à l\'orange, classique et rafraîchissant.' },
+            { name: 'San Pellegrino Citron / Orange', desc: '33cl', price: '3.50', fullDesc: 'Eau gazeuse aromatisée au citron ou à l\'orange, pétillante et délicate.' },
+            { name: 'Ayran', desc: '', price: '3.50', fullDesc: 'Boisson turque traditionnelle à base de yaourt, eau et sel, fouettée jusqu\'à devenir mousseuse. Accompagne parfaitement les grillades.' }
+        ]
+    },
+    {
+        category: 'Boissons Premium (4.00 – 4.50 CHF)',
+        items: [
+            { name: 'Eau Plate', desc: '50cl', price: '3.50', fullDesc: 'Eau minérale naturelle plate, source pure, idéale pour accompagner tous vos plats.' }
+        ]
+    },
+    {
+        category: 'Boissons Chaudes',
+        items: [
+            { name: 'Thé turc', desc: '', price: '2.00', fullDesc: 'Thé noir turc traditionnel, préparé selon la méthode à double théière (çaydanlık), servi dans un verre tulipe.' },
+            { name: 'Café, espresso', desc: '', price: '3.90', fullDesc: 'Espresso italien classique, corsé et aromatique.' },
+            { name: 'Thé infusion', desc: '', price: '4.00', fullDesc: 'Infusion aux herbes ou fruits, apaisante et parfumée.' },
+            { name: 'Chocolat chaud', desc: '', price: '4.20', fullDesc: 'Chocolat chaud onctueux au lait, réconfortant et gourmand.' },
+            { name: 'Double espresso', desc: '', price: '4.50', fullDesc: 'Double dose d\'espresso intense, pour les amateurs de café fort.' },
+            { name: 'Café turc', desc: '', price: '4.50', fullDesc: 'Café turc traditionnel, finement moulu et préparé dans un cezve en cuivre, servi avec son marc.' },
+            { name: 'Décaféiné', desc: '', price: '4.50', fullDesc: 'Espresso décaféiné, même saveur riche sans la caféine.' },
+            { name: 'Café au lait', desc: '', price: '4.50', fullDesc: 'Café allongé avec lait chaud, doux et crémeux.' },
+            { name: 'Latte Macchiato', desc: '', price: '4.50', fullDesc: 'Lait chaud taché d\'un shot d\'espresso, surmonté d\'une mousse onctueuse.' },
+            { name: 'Cappuccino', desc: '', price: '4.50', fullDesc: 'Espresso, lait chaud et épaisse mousse de lait, saupoudré de cacao.' }
+        ]
+    }
+];
+
+/* ═══════════════════════════════════════════
+   DATA — الحلويات التركية
+   ══════════════════════════════════════════ */
+var dessertsData = [
+    { name: 'Baklava', price: '3.50', currency: 'CHF', image: 'https://i.ibb.co/S7By97Bd/images.jpg', category: 'Pâtisserie turque', desc: '', fullDesc: 'Délicate pâtisserie turque composée de fines couches de pâte filo, garnies de pistaches ou de noix concassées, puis imbibées d\'un sirop de sucre parfumé à l\'eau de rose ou à l\'eau de fleur d\'oranger. Croustillante, fondante et irrésistiblement sucrée.', video: null },
+    
+    { name: 'Sütlaç', price: '5.00', currency: 'CHF', image: 'https://i.ibb.co/6RfxRwf9/images.jpg', category: 'Classique turc', desc: '', fullDesc: 'Riz au lait traditionnel turc, préparé avec du lait entier, du riz rond et une touche de vanille. Cuit lentement jusqu\'à obtenir une texture crémeuse, puis doré au four pour former une délicate croûte caramélisée. Servi frais, réconfortant et onctueux.', video: null },
+    
+    { name: 'Trileçe', price: '5.00', currency: 'CHF', image: 'https://i.ibb.co/3yVHBpy7/images.jpg', category: 'Gâteau aux 3 laits', desc: '', fullDesc: 'Gâteau moelleux d\'origine balkanique, très populaire en Turquie. Imbibé d\'un mélange de trois laits : lait concentré sucré, lait concentré non sucré et crème fraîche. Surmonté d\'une fine couche de caramel doré. Fondant en bouche et délicatement sucré.', video: null },
+    
+    { name: 'Revani', price: '5.00', currency: 'CHF', image: 'https://i.ibb.co/Fk1SGLmJ/images.jpg', category: 'Gâteau turc', desc: '', fullDesc: 'Gâteau traditionnel turc à base de semoule fine, imbibé d\'un sirop de sucre parfumé au citron ou à l\'eau de rose. Texture dense et moelleuse, légèrement granulée grâce à la semoule. Souvent décoré de noix de coco râpée ou de pistaches concassées. Servi avec un café turc.', video: null },
+    
+    { name: 'Tiramisu', price: '6.90', currency: 'CHF', image: 'https://i.ibb.co/99v6c9fp/images.jpg', category: 'Classique italien', desc: '', fullDesc: 'Dessert italien emblématique préparé avec des biscuits à la cuillère imbibés de café espresso, alternés avec une crème onctueuse de mascarpone, œufs et sucre. Saupoudré de cacao amer. Texture crémeuse et saveurs riches, un classique intemporel.', video: null }
+];
+
+/* ═══════════════════════════════════════════
+   RENDER — بطاقات مع صور
+   ══════════════════════════════════════════ */
+function renderCardsWithImages(containerId, data, type) {
+    var container = document.getElementById(containerId);
+    var html = '';
+    
+    data.forEach(function(item, index) {
+        var priceText = '';
+        if (item.variants) {
+            priceText = item.variants.map(function(v) {
+                return v.name 
+                    ? v.name + ' ' + v.price + '<small> CHF</small>' 
+                    : v.price + '<small> CHF</small>';
+            }).join('<br>');
+        } else {
+            priceText = item.price + '<small> CHF</small>';
+        }
+        
+        html += '<div class="card" style="animation-delay: ' + (index * 50) + 'ms">' +
+            '<div class="card-media" onclick="openCardModal(' + index + ', \'' + type + '\')">' +
+                '<img src="' + (item.image || 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect fill="%231a1a2e" width="400" height="300"/%3E%3Ctext fill="%23d4af37" font-family="Arial" font-size="20" x="50%25" y="50%25" text-anchor="middle" dy=".3em"%3EImage%3C/text%3E%3C/svg%3E') + '" alt="' + item.name + '" loading="lazy">' +
+                '<div class="card-media-overlay"></div>' +
+            '</div>' +
+            '<div class="card-body">' +
+                '<h3 class="card-name">' + item.name + '</h3>' +
+                (item.desc ? '<p class="card-desc">' + item.desc + '</p>' : '') +
+                '<div class="card-price">' + priceText + '</div>' +
+                '<button class="btn-details" onclick="event.stopPropagation(); openCardModal(' + index + ', \'' + type + '\')">' +
+                    '<span>Détails</span>' +
+                    '<span class="btn-arrow">→</span>' +
+                '</button>' +
+            '</div>' +
+        '</div>';
+    });
+    
+    container.innerHTML = html;
+}
+
+/* ═══════════════════════════════════════════
+   RENDER — قائمة نصية
+   ══════════════════════════════════════════ */
+function renderMenuList(containerId, data) {
+    var container = document.getElementById(containerId);
+    var html = '';
+    data.forEach(function(section) {
+        html += '<div class="menu-category-title">' + section.category + '</div>';
+        section.items.forEach(function(item) {
+            html += '<div class="menu-item">' +
+                '<div class="menu-item-content">' +
+                    '<div class="menu-item-name">' + item.name + '</div>' +
+                    (item.desc ? '<div class="menu-item-desc">' + item.desc + '</div>' : '') +
+                '</div>' +
+                '<div class="menu-item-price">' + item.price + '<small> CHF</small></div>' +
+            '</div>';
+        });
+    });
+    container.innerHTML = html;
+}
+
+/* ═══════════════════════════════════════════
+   RENDER — بطاقات الحلويات
+   ══════════════════════════════════════════ */
+function renderDesserts() {
+    var container = document.getElementById('desserts-grid');
+    var html = '';
+    dessertsData.forEach(function(item, index) {
+        html += '<div class="card" style="animation-delay: ' + (index * 50) + 'ms">' +
+            '<div class="card-media" onclick="openDessertModal(' + index + ')">' +
+                '<img src="' + item.image + '" alt="' + item.name + '" loading="lazy">' +
+                '<div class="card-media-overlay"></div>' +
+                (item.video ? '<div class="badge-video">▶️ Vidéo</div>' : '') +
+            '</div>' +
+            '<div class="card-body">' +
+                '<h3 class="card-name">' + item.name + '</h3>' +
+                '<p class="card-desc">' + item.desc + '</p>' +
+                '<div class="card-price">' + item.price + ' <small>' + item.currency + '</small></div>' +
+                '<button class="btn-details" onclick="event.stopPropagation(); openDessertModal(' + index + ')">' +
+                    '<span>Détails</span>' +
+                    '<span class="btn-arrow">→</span>' +
+                '</button>' +
+            '</div>' +
+        '</div>';
+    });
+    container.innerHTML = html;
+}
+
+/* ━━━━━━━━ INIT ━━━━━━━━━ */
+renderCardsWithImages('meals-with-images', mealsWithImages, 'meals');
+renderMenuList('meals-text-list', mealsTextList);
+renderCardsWithImages('drinks-with-images', drinksWithImages, 'drinks');
+renderMenuList('drinks-text-list', drinksTextList);
+renderDesserts();
+
+/* ━━━━━━━━━ NAV ━━━━━━━━━ */
+document.querySelectorAll('.nav-tab').forEach(function(tab) {
+    tab.addEventListener('click', function() {
+        if (tab.classList.contains('active')) return;
+        document.querySelectorAll('.nav-tab').forEach(function(t) { t.classList.remove('active'); });
+        tab.classList.add('active');
+        var targetId = tab.dataset.target;
+        document.querySelectorAll('.menu-section').forEach(function(s) { s.classList.remove('active'); });
+        document.getElementById(targetId).classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+});
+
+/* ━━━━━━━━━ MODAL ━━━━━━━━━ */
+var modal = document.getElementById('modal');
+var modalImg = document.getElementById('modal-img');
+var modalCat = document.getElementById('modal-category');
+var modalName = document.getElementById('modal-name');
+var modalPric = document.getElementById('modal-price');
+var modalDesc = document.getElementById('modal-desc');
+var modalVWrp = document.getElementById('modal-video-wrap');
+var modalVid = document.getElementById('modal-video');
+var modalBtn = document.getElementById('modal-close');
+
+function openCardModal(index, type) {
+    var item;
+    if (type === 'meals') {
+        item = mealsWithImages[index];
+    } else {
+        item = drinksWithImages[index];
+    }
+    
+    modalImg.src = item.image;
+    modalImg.alt = item.name;
+    modalCat.textContent = item.category || '';
+    modalName.textContent = item.name;
+    modalDesc.textContent = item.fullDesc || item.desc || '';
+    modalVWrp.style.display = 'none';
+    
+    var priceText = '';
+    if (item.variants) {
+        priceText = item.variants.map(function(v) {
+            return (v.name ? v.name + ' ' : '') + v.price + '<small> CHF</small>';
+        }).join('<br>');
+    } else {
+        priceText = item.price + (item.currency ? ' ' + item.currency : ' CHF');
+    }
+    modalPric.innerHTML = priceText;
+    
+    modal.classList.add('open');
+    requestAnimationFrame(function() {
+        requestAnimationFrame(function() {
+            modal.classList.add('fade-in');
+        });
+    });
+    document.body.style.overflow = 'hidden';
+}
+
+function openDessertModal(index) {
+    var item = dessertsData[index];
+    modalImg.src = item.image;
+    modalImg.alt = item.name;
+    modalCat.textContent = item.category || '';
+    modalName.textContent = item.name;
+    modalPric.innerHTML = item.price + ' <small>' + item.currency + '</small>';
+    modalDesc.textContent = item.fullDesc || item.desc || '';
+    if (item.video) {
+        modalVid.src = item.video;
+        modalVWrp.style.display = 'block';
+    } else {
+        modalVid.src = '';
+        modalVWrp.style.display = 'none';
+    }
+    modal.classList.add('open');
+    requestAnimationFrame(function() {
+        requestAnimationFrame(function() {
+            modal.classList.add('fade-in');
+        });
+    });
+    document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+    modal.classList.remove('fade-in');
+    setTimeout(function() {
+        modal.classList.remove('open');
+        document.body.style.overflow = '';
+        modalVid.pause();
+        modalVid.src = '';
+    }, 300);
+}
+
+modalBtn.addEventListener('click', closeModal);
+modal.addEventListener('click', function(e) { if (e.target === modal) closeModal(); });
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
